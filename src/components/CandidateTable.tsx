@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ExternalLink, Search, Trash2, Users } from "lucide-react";
 import type { CandidateResult, SearchFilters } from "@/types/candidate";
 import { ExportPdfButton } from "./ExportPdfButton";
@@ -21,6 +21,18 @@ export function CandidateTable({
   const [tableSearch, setTableSearch] = useState("");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
+  // Buang pilihan yang sudah tidak ada saat hasil pencarian atau daftar berubah.
+  useEffect(() => {
+    const validIds = new Set(candidates.map((c) => c.id));
+    setSelectedIds((prev) => {
+      const next = new Set<string>();
+      prev.forEach((id) => {
+        if (validIds.has(id)) next.add(id);
+      });
+      return next.size === prev.size ? prev : next;
+    });
+  }, [candidates]);
+
   const filtered = useMemo(() => {
     const q = tableSearch.trim().toLowerCase();
     if (!q) return candidates;
@@ -32,12 +44,20 @@ export function CandidateTable({
     );
   }, [candidates, tableSearch]);
 
+  const visibleSelectedCount = filtered.filter((c) =>
+    selectedIds.has(c.id)
+  ).length;
+  const allVisibleSelected =
+    filtered.length > 0 && visibleSelectedCount === filtered.length;
+
   const toggleAll = () => {
-    if (selectedIds.size === filtered.length && filtered.length > 0) {
-      setSelectedIds(new Set());
+    const next = new Set(selectedIds);
+    if (allVisibleSelected) {
+      filtered.forEach((c) => next.delete(c.id));
     } else {
-      setSelectedIds(new Set(filtered.map((c) => c.id)));
+      filtered.forEach((c) => next.add(c.id));
     }
+    setSelectedIds(next);
   };
 
   const toggleOne = (id: string) => {
@@ -49,7 +69,7 @@ export function CandidateTable({
 
   const exportTarget =
     selectedIds.size > 0
-      ? filtered.filter((c) => selectedIds.has(c.id))
+      ? candidates.filter((c) => selectedIds.has(c.id))
       : filtered;
 
   if (isLoading) {
@@ -118,9 +138,7 @@ export function CandidateTable({
               <th className="w-10 px-4 py-3">
                 <input
                   type="checkbox"
-                  checked={
-                    filtered.length > 0 && selectedIds.size === filtered.length
-                  }
+                  checked={allVisibleSelected}
                   onChange={toggleAll}
                   className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                   aria-label="Pilih semua kandidat"

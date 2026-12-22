@@ -1,0 +1,29 @@
+flowly-xray-recruiter/
+├── .env.example
+├── .gitignore
+├── next.config.mjs
+├── package.json
+├── postcss.config.mjs
+├── tailwind.config.ts
+├── tsconfig.json
+├── README.md
+└── src/
+    ├── types/
+    │   └── candidate.ts
+    ├── lib/
+    │   ├── schemas.ts
+    │   ├── boolean-query.ts
+    │   ├── parser.ts
+    │   └── rate-limit.ts
+    ├── components/
+    │   ├── TagInput.tsx
+    │   ├── SearchBuilder.tsx
+    │   ├── CandidateTable.tsx
+    │   └── ExportPdfButton.tsx
+    └── app/
+        ├── globals.css
+        ├── layout.tsx
+        ├── page.tsx
+        └── api/
+            └── search/
+                └── route.ts
